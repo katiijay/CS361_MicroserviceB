@@ -1,9 +1,9 @@
-# Citation for weather codes, used the mappings from https://github.com/Leftium/weather-sense/blob/62d94b403f198c5531cf9e74f09d995249eb6a5a/src/lib/util.ts#L46
+# Citation for weather codes, used the mappings from 
+# https://github.com/Leftium/weather-sense/blob/62d94b403f198c5531cf9e74f09d995249eb6a5a/src/lib/util.ts#L46
 
 import requests
 from datetime import datetime 
 from datetime import timedelta
-from requests import RequestException
 
 
 def get_request(url=str, params=dict):
@@ -46,7 +46,6 @@ def statistics_builder(results=dict, param=str):
     value_name = 'hourly'
     results_vals = results[value_name][param]
     results_scale = results[header_name][param]
-    print(results_scale)
     val_list = []
     val_sums = 0
     for val in results_vals:
@@ -74,7 +73,7 @@ def get_weather(lat=float, long=float, date=str):
         'latitude': lat,
         'longitude': long,
         "timezone": "auto",
-        'hourly': ['temperature_2m', 'precipitation', 'cloud_cover', 'weather_code', 'wind_speed_10m', 'rain', 'snowfall'],
+        'hourly': ['temperature_2m', 'weather_code', 'rain', 'snowfall'],
         'wind_speed_unit': 'mph',
         'temperature_unit': 'fahrenheit',
         'precipitation_unit': 'inch',
@@ -84,35 +83,22 @@ def get_weather(lat=float, long=float, date=str):
     weather_results = get_request(url=url, params=params)
     results = {}
 
-    # finding max wind_speed and putting into results
-    wind_results = statistics_builder(weather_results, 'wind_speed_10m')
-    dict_vals = {'speed':wind_results[0], 'scale':wind_results[3]}
-    results['wind'] = dict_vals
-
     # finding min and max temperatures and putting into results
     temp_results = statistics_builder(weather_results, 'temperature_2m')
-    dict_vals =  {'max': temp_results[0], 'min':temp_results[1], 'avg':temp_results[2], 'scale':temp_results[3]}
-    results['temperature'] = dict_vals
+    results['tempMax'] = temp_results[0]
+    results['tempMin'] = temp_results[1]
+    results['tempScale'] = temp_results[3]
 
-    # finding cloud coverage and putting into the results
-    cloud_results = statistics_builder(weather_results, 'cloud_cover')
-    dict_vals =  {'max':cloud_results[0], 'min':cloud_results[1], 'avg':cloud_results[2], 'scale':cloud_results[3]}
-    results['cloud'] = dict_vals
-
-    # finding precipitation and putting into the results
-    prec_results = statistics_builder(weather_results, 'precipitation')
-    dict_vals =  {'max':prec_results[0], 'min':prec_results[1], 'avg':prec_results[2], 'scale':prec_results[3]}
-    results['precipitation'] = dict_vals
 
     # finding precipitation and putting into the results
     snow_results = statistics_builder(weather_results, 'snowfall')
-    dict_vals =  {'max':snow_results[0], 'min':snow_results[1], 'avg':snow_results[2], 'scale':snow_results[3]}
-    results['snowfall'] = dict_vals
+    results['snowMax'] = snow_results[0]
+    results['snowScale'] = snow_results[3]
 
     # finding precipitation and putting into the results
     rain_results = statistics_builder(weather_results, 'rain')
-    dict_vals =  {'max':rain_results[0], 'min':rain_results[1], 'avg':rain_results[2], 'scale':rain_results[3]}
-    results['rainfall'] = dict_vals
+    results['rainMax'] = rain_results[0]
+    results['rainScale'] = rain_results[3]
 
     # finding most frequent weather code for reporting weather "type"
     weather_vals = weather_results['hourly']['weather_code']
@@ -122,7 +108,6 @@ def get_weather(lat=float, long=float, date=str):
     weather_code_daily = max(set(val_list), key = val_list.count)
     weather_code = weather_code_helper(weather_code_daily)
 
-    dict_vals =  {'weather_code': weather_code_daily, 'weather_code_name': weather_code, 'scale':'WMO-CODE'}
-    results['weather_code'] = dict_vals
+    results['weatherCodeName'] = weather_code
 
     return results
